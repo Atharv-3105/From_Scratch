@@ -1,6 +1,6 @@
 import numpy as np 
 
-def compute_gae(rewards, values, dones, last_value, gamma, lambd):
+def compute_gae(rewards, values, dones, last_value, gamma, lam):
     """ 
         generalized advantage estimation, one column per environment time runs down the rows
         rewards, values, dones: (T,N), dones[t] = 1 means the episode ENDED after step t, so nothing after
@@ -22,8 +22,8 @@ def compute_gae(rewards, values, dones, last_value, gamma, lambd):
         next_value = last_value if t == steps - 1 else values[t + 1]
         alive = 1.0 - dones[t]   #will be 0 when the episoded ended at t: 
         delta = rewards[t] + gamma * next_value * alive - values[t]
-        running = delta + gamma * lambd * alive * running 
+        running = delta + gamma * lam * alive * running 
         advantages[t] = running 
         
     returns = advantages + values 
-    return advantages , returns 
+    return advantages , returns
