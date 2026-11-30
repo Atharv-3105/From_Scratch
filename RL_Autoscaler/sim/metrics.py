@@ -271,6 +271,39 @@ def summarize_by_group(per_function, n_boot=1000, level=0.95, seed=0):
     return pd.concat(results)
 
 
+def paired_bootstrap(a, b, n_boot = 2000, level = 0.95, seed = 0):
+    """ 
+        Get the confidence interval for the DIFFERENCE(a - b) between two policies.
+        a, b : per-function tables of the SAME Functions, Every resample gets from the same functions for both so a hard function costs both policies equally
+    """
+    a, b = a.sort_values("func_id"), b.sort_values("func_id")
+    for name in ["func_id", "weight", "group", "n_days"]:
+        if not np.array_equal(a[name].to_numpy(), b[name].to_numpy()):
+            raise ValueError(f"the two tables are not paired: {name} differs")
+    
+    columns_a, columns_b = _columns(a), _columns(b)
+    groups = a["group"].to_numpy()
+    group_rows = [np.flatnonzero(groups == name) for name in np.unique(groups)]
+    rng = np.random.default_rng(seed)
+    
+    def difference(rows):
+        result_a = _summarize({name: values[rows] for name, values in columns_a.items()})
+        result_b = _summarize({name: values[rows] for name, values in columns_b.items()})
+        return {name: result_a[name] - result_b[name] for name in METRIC_NAMES}
+    
+    draws = []
+    for _ in range(n_boot):
+        rows = np.concatenate([rng.choice(members, size = len(members), replace = True) for members in group_rows])
+        draws.append(difference(rows))
+    
+    draws = pd.DataFrame(draws)
+    tail = (1 - level) / 2 
+    return pd.DataFrame({
+        "difference": pd.Series(difference(np.arange(len(a)))),
+        "low": draws.quantile(tail),
+        "high": draws.quantile(1 - tail),
+    }).loc[METRIC_NAMES]
+    
 def pareto_front(x, y):
     """
     Return indices of non-dominated points.

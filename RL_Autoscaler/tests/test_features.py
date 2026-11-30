@@ -170,6 +170,6 @@ def test_episode_inputs():
     avg = function_avg_duration(table, range(1, 11))
     out = episode_inputs(table, demand, [1, 3], constants, avg)
     assert out["yesterday"][0].tolist() == [1] * N_MIN and out["has_yesterday"].tolist() == [True, False]
-    assert out["day"].tolist() == [2, 5] and out["demand"][1].tolist() == [4] * N_MIN
+    assert out["days"].tolist() == [2, 5] and out["demand"][1].tolist() == [4] * N_MIN
     assert out["statics"]["scale"].tolist() == [1.5, 2.5]
     assert out["statics"]["trigger"].tolist() == [TRIGGERS.index("http"), TRIGGERS.index("others")]

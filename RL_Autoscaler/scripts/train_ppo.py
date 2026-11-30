@@ -17,6 +17,7 @@ from sim.metrics import summarize, to_per_function
 from traces.demand import subset_demand 
 from traces.splits import cell_mask 
 from utils.config import load_config 
+from rl.checkpoint import load_checkpoint 
 
 def validate(model, norm, rows, world):
     """ 
@@ -29,19 +30,20 @@ def validate(model, norm, rows, world):
 
 def main():
     parser = argparse.ArgumentParser()
+    parser.add_argument("--init", default = None)
     parser.add_argument("--rho", type = float, default = 10)
     parser.add_argument("--seed", type = int, default = 0)
-    parser.add_argument("--iterations", type = int, default = 300)
-    parser.add_argument("--episodes", type = int, default = 256)
-    parser.add_argument("--val-rows", type = int, default = 512)  
+    parser.add_argument("--iterations", type = int, default = 100)
+    parser.add_argument("--episodes", type = int, default = 256)  
     parser.add_argument("--eval-every", type = int, default = 10)
     parser.add_argument("--lr", type = float, default = 3e-4)
-    parser.add_argument("--gamma", type = float, default = 0.99)
+    parser.add_argument("--gamma", type = float, default = 0.9)
     parser.add_argument("--ent-coef", type = float, default = 0.01)
     parser.add_argument("--hidden", type = int, default = 64)
     parser.add_argument("--data-dir", default = "data/processed")
     parser.add_argument("--out", default = None)
     parser.add_argument("--wandb", action = "store_true")
+    parser.add_argument("--wandb-id", default = None)
     args = parser.parse_args()
     
     out = Path(args.out or f"runs/rho{args.rho:g}_seed{args.seed}")
@@ -57,21 +59,35 @@ def main():
     world = {"table": table, "demand": demand, "counts": counts, "constants": constants, "avg_duration": avg_duration, "sim_config": sim_config}
     
     train_rows = np.nonzero(cell_mask(table, "train", splits).to_numpy())[0]
-    val_all = np.nonzero(cell_mask(table, "val", splits).to_numpy())[0]
-    val_rows = np.sort(np.random.default_rng(0).choice(val_all, size = min(args.val_rows, len(val_all)), replace = False))
+    val_rows = np.nonzero(cell_mask(table, "val", splits).to_numpy())[0]
     
     torch.manual_seed(args.seed)
     env = TraceEnv(table, demand, train_rows, constants, avg_duration, sim_config, n_episodes = args.episodes, seed = args.seed)
-    model, norm = ActorCritic(OBS_DIM, env.n_actions, hidden = args.hidden), RunningNorm(OBS_DIM)
+    start = 0
+    if args.init:
+        model, _, norm, _, last_iteration = load_checkpoint(args.init)
+        start = last_iteration + 1
+        
+    else:
+        model, norm = ActorCritic(OBS_DIM, env.n_actions, hidden = args.hidden), RunningNorm(OBS_DIM)
     cfg = PPOConfig(seed = args.seed, lr = args.lr, gamma = args.gamma, ent_coef = args.ent_coef)
     optimizer = make_optimizer(model, cfg)
-    warm_up_norm(env, norm, steps = env.length, seed = args.seed)
+    if not args.init:   # a loaded norm already has its statistics
+        warm_up_norm(env, norm, steps = env.length, seed = args.seed)
     run = None 
     if args.wandb:
         import wandb
-        run = wandb.init(project = "rl-autoscaler", name = f"rho{args.rho:g}-seed{args.seed}", group = f"rho{args.rho:g}", config = {**asdict(cfg), **vars(args)})
-    
-    save_at = {int(args.iterations * share) - 1 : name for share, name in [(0.1, "ckpt_10"), (0.3, "ckpt_30")]}
+        if args.wandb_id:
+            run = wandb.init(project = "rl-autoscaler", id = args.wandb_id, resume = "must")
+            run.config.update({f"phase2_{k}": v for k, v in vars(args).items()}, allow_val_change = True)
+        else:
+            run = wandb.init(project = "rl-autoscaler", name = f"rho{args.rho:g}-seed{args.seed}", group = f"rho{args.rho:g}", config = {**asdict(cfg), **vars(args)})
+        (out / "wandb_id.txt").write_text(run.id, encoding = "utf-8")
+        run.log({"phase/rho": args.rho}, step = start)   # marks where the cold-start price changed
+
+    # All iteration numbers are absolute, so phase 2 continues after phase 1
+    end = start + args.iterations - 1
+    save_at = {start + int(args.iterations * share) - 1 : name for share, name in [(0.1, "ckpt_10"), (0.3, "ckpt_30")]}
     save_checkpoint(out / "ckpt_0.pt", model, optimizer, norm, cfg, iteration = -1)
     best = {"reward": -np.inf}
     curve = []
@@ -80,7 +96,7 @@ def main():
         if iteration in save_at:
             save_checkpoint(out / f"{save_at[iteration]}.pt", model, optimizer, norm, cfg, iteration)
         
-        last = iteration == args.iterations - 1
+        last = iteration == end
         if iteration % args.eval_every == 0 or last:
             metrics = validate(model, norm, val_rows, world)
             curve.append({"iteration": iteration, **metrics})
@@ -96,8 +112,8 @@ def main():
             print(f"it {stats['iteration']:4d} r/step {stats['reward_per_step']:.4f} entropy {stats['entropy']:.3f} kl {stats['approx_kl']:.4f} clip {stats['clip_fraction']:.3f} explained-variance {stats['explained_variance']:.2f}")
             
 
-    train(env, model, norm, cfg, args.iterations, steps = env.length, optimizer = optimizer, log = show, on_iteration = on_iteration, run = run)
-    save_checkpoint(out / "ckpt_100.pt", model, optimizer, norm, cfg, iteration = args.iterations - 1)
+    train(env, model, norm, cfg, args.iterations, steps = env.length, optimizer = optimizer, log = show, on_iteration = on_iteration, run = run, start_iteration = start)
+    save_checkpoint(out / "ckpt_100.pt", model, optimizer, norm, cfg, iteration = end)
     (out/"val_curve.json").write_text(json.dumps(curve, indent = 2), encoding = "utf-8")
     if run:
         run.finish()

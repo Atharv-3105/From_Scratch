@@ -1,18 +1,23 @@
 import numpy as np 
 import torch 
 from features.builder import episode_inputs, pool_features, precompute_history_features 
+from features.gaps import GAP_FEATURE_NAMES, gap_features, gap_histograms
 from sim.batch import build_batch 
 from sim.vec_env import VecWarmPoolEnv
 
 
-OBS_DIM = 28  #26 history features + 2 pool features 
+OBS_DIM = 28 + len(GAP_FEATURE_NAMES) #26 history features + 2 pool features + 8 gap features 
 
 def history_for(table, demand, rows, constants, avg_duration):
     """
         the 26 history features of every minute for the chosen function-days
     """
     inputs = episode_inputs(table, demand, rows, constants, avg_duration)
-    return precompute_history_features(inputs["demand"], inputs["yesterday"], inputs["has_yesterday"], inputs["days"], inputs["statics"], dtype = np.float32)
+    history = precompute_history_features(inputs["demand"], inputs["yesterday"], inputs["has_yesterday"], inputs["days"], inputs["statics"], dtype = np.float32)
+    gaps = gap_features(gap_histograms(table, demand, rows), inputs["demand"], inputs["yesterday"])
+    
+    return np.concatenate([history, gaps], axis = 2)
+
 
 def observation(history, env):
     """ 

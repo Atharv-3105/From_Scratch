@@ -113,6 +113,6 @@ def test_subset_demand_reads_the_subset_files(tmp_path):
     counts = np.zeros((2, 1440), dtype=np.uint32)
     counts[0, 0], counts[1, 5] = 30, 31
     np.save(tmp_path / "subset_minutes.npy", counts)
-    pd.DataFrame({"dur_ms": [2000.0, 2000.0]}).to_parquet(tmp_path / "subset_function_days.parquet")
+    pd.DataFrame({"dur_ms": [2000.0, 2000.0], "silent": [False, False]}).to_parquet(tmp_path / "subset_function_days.parquet")
     table, demand = subset_demand(tmp_path)
     assert len(table) == 2 and demand[0, 0] == 1 and demand[1, 5] == 2

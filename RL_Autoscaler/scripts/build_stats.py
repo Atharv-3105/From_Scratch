@@ -5,6 +5,7 @@ from traces.splits import assign_splits, check_or_freeze, group_shares, validate
 from traces.stats import N_MIN, add_function_id, compute_function_stats, label_functions, sample_by_group
 from utils.config import load_config
 from vis.eda import plot_eda, paper_facts
+from sim.batch import fill_silent_days
 
 PROCESSED_DIR = Path("data/processed")
 FIG_DIR = Path("reports/figures")
@@ -59,7 +60,12 @@ def main(processed_dir=PROCESSED_DIR, fig_dir=FIG_DIR, table_dir=TABLE_DIR,
     day_table = add_function_id(day_table)
     day_table["source_row"] = np.arange(len(day_table))  # position in the big matrix, to copy the right rows
     sample_days = day_table.merge(sample[["func_id", "group", "weight", "split"]], on="func_id", how="inner")
-    np.save(processed_dir / "subset_minutes.npy", np.asarray(minutes[sample_days["source_row"].to_numpy()]))
+    sample_minutes = np.asarray(minutes[sample_days["source_row"].to_numpy()])
+    #A function has no rows on a day with ZERO CALL,add these in the table and the matrix so keeping instances WARM on a quiet day is charged
+    sample_days, sample_minutes = fill_silent_days(sample_days, sample_minutes, mode = "inside")
+    print(f"Silent days added: {sample_days["silent"].sum():,}")
+    np.save(processed_dir / "subset_minutes.npy", sample_minutes)
+    
     sample_days.to_parquet(processed_dir / "subset_function_days.parquet")
     print(f"\nSubset: {len(sample):,} functions, {len(sample_days):,} function-days")
     print(sample.groupby(["split", "group"]).agg(functions=("weight", "size"), weight=("weight", "first")).round(1).to_string())

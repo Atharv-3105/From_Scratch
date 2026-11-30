@@ -1,0 +1,178 @@
+[
+  {
+    "iteration": 150,
+    "cold_pct_pooled": 0.05178553682274529,
+    "cold_pct_mean": 44.47000176739372,
+    "cold_pct_p75": 100.0,
+    "waste_gbmin_per_day": 46.244268902936724,
+    "utilisation": 0.6681494462129958,
+    "churn_per_day": 115.46518868534703,
+    "flaps_per_hour": 4.410156981628598,
+    "reward_per_day": -408.3426982427971
+  },
+  {
+    "iteration": 160,
+    "cold_pct_pooled": 0.047574157326649436,
+    "cold_pct_mean": 43.42295594962503,
+    "cold_pct_p75": 100.0,
+    "waste_gbmin_per_day": 49.656202481698976,
+    "utilisation": 0.6521847685654544,
+    "churn_per_day": 112.75169983469351,
+    "flaps_per_hour": 4.294689870404981,
+    "reward_per_day": -390.9941188244546
+  },
+  {
+    "iteration": 170,
+    "cold_pct_pooled": 0.046990101945870714,
+    "cold_pct_mean": 43.31440947225136,
+    "cold_pct_p75": 100.0,
+    "waste_gbmin_per_day": 48.45521910738093,
+    "utilisation": 0.6551826541542777,
+    "churn_per_day": 114.03237311957783,
+    "flaps_per_hour": 4.344527459802959,
+    "reward_per_day": -384.30432623413105
+  },
+  {
+    "iteration": 180,
+    "cold_pct_pooled": 0.04615964485481029,
+    "cold_pct_mean": 43.094492286038935,
+    "cold_pct_p75": 100.0,
+    "waste_gbmin_per_day": 49.95922314550201,
+    "utilisation": 0.6492081614707046,
+    "churn_per_day": 110.58632889380056,
+    "flaps_per_hour": 4.206630423450339,
+    "reward_per_day": -387.4086317645963
+  },
+  {
+    "iteration": 190,
+    "cold_pct_pooled": 0.045475039893008634,
+    "cold_pct_mean": 42.84640786625063,
+    "cold_pct_p75": 100.0,
+    "waste_gbmin_per_day": 52.696025201668824,
+    "utilisation": 0.6361453930133314,
+    "churn_per_day": 107.69923639554472,
+    "flaps_per_hour": 4.089270435200447,
+    "reward_per_day": -392.5921108941195
+  },
+  {
+    "iteration": 200,
+    "cold_pct_pooled": 0.04499329504332871,
+    "cold_pct_mean": 42.50158270263258,
+    "cold_pct_p75": 100.0,
+    "waste_gbmin_per_day": 52.05517248578449,
+    "utilisation": 0.6369359917531108,
+    "churn_per_day": 108.43528754083712,
+    "flaps_per_hour": 4.120284901535826,
+    "reward_per_day": -387.2870586379581
+  },
+  {
+    "iteration": 210,
+    "cold_pct_pooled": 0.04488662029354456,
+    "cold_pct_mean": 42.56815284318018,
+    "cold_pct_p75": 100.0,
+    "waste_gbmin_per_day": 51.62731041807724,
+    "utilisation": 0.6394744697865935,
+    "churn_per_day": 108.10436836308831,
+    "flaps_per_hour": 4.108618684284467,
+    "reward_per_day": -386.7289018976134
+  },
+  {
+    "iteration": 220,
+    "cold_pct_pooled": 0.044501406544661205,
+    "cold_pct_mean": 41.962451107467814,
+    "cold_pct_p75": 100.0,
+    "waste_gbmin_per_day": 53.174253530286094,
+    "utilisation": 0.6313439219811409,
+    "churn_per_day": 105.3397690585263,
+    "flaps_per_hour": 3.994267638950302,
+    "reward_per_day": -386.83273238190907
+  },
+  {
+    "iteration": 230,
+    "cold_pct_pooled": 0.04364739340361942,
+    "cold_pct_mean": 41.41636880276458,
+    "cold_pct_p75": 100.0,
+    "waste_gbmin_per_day": 53.894531977641456,
+    "utilisation": 0.6277174671388016,
+    "churn_per_day": 104.22935031704274,
+    "flaps_per_hour": 3.947678157297009,
+    "reward_per_day": -387.8832683902549
+  },
+  {
+    "iteration": 240,
+    "cold_pct_pooled": 0.04425115313881994,
+    "cold_pct_mean": 41.46409897196824,
+    "cold_pct_p75": 100.0,
+    "waste_gbmin_per_day": 53.08651603393102,
+    "utilisation": 0.631871812575192,
+    "churn_per_day": 105.05065014399185,
+    "flaps_per_hour": 3.9771873905926793,
+    "reward_per_day": -385.68772681144407
+  },
+  {
+    "iteration": 250,
+    "cold_pct_pooled": 0.04512228037643332,
+    "cold_pct_mean": 41.74508060472125,
+    "cold_pct_p75": 100.0,
+    "waste_gbmin_per_day": 52.351919389500715,
+    "utilisation": 0.6381337832530272,
+    "churn_per_day": 105.37612056448938,
+    "flaps_per_hour": 3.994168415288213,
+    "reward_per_day": -385.2379401055877
+  },
+  {
+    "iteration": 260,
+    "cold_pct_pooled": 0.046047218420078105,
+    "cold_pct_mean": 42.46546228121942,
+    "cold_pct_p75": 100.0,
+    "waste_gbmin_per_day": 52.11692548698114,
+    "utilisation": 0.6381296738121119,
+    "churn_per_day": 107.49964278156448,
+    "flaps_per_hour": 4.081012087425929,
+    "reward_per_day": -390.26137469411
+  },
+  {
+    "iteration": 270,
+    "cold_pct_pooled": 0.04525907226167674,
+    "cold_pct_mean": 42.27941802073323,
+    "cold_pct_p75": 100.0,
+    "waste_gbmin_per_day": 52.35785048720814,
+    "utilisation": 0.636573961046705,
+    "churn_per_day": 106.88930205613136,
+    "flaps_per_hour": 4.053513671119328,
+    "reward_per_day": -386.05267863628796
+  },
+  {
+    "iteration": 280,
+    "cold_pct_pooled": 0.045557174206396774,
+    "cold_pct_mean": 42.338433629681354,
+    "cold_pct_p75": 100.0,
+    "waste_gbmin_per_day": 51.97273610639089,
+    "utilisation": 0.6394836815389249,
+    "churn_per_day": 106.37487536538684,
+    "flaps_per_hour": 4.027432156408895,
+    "reward_per_day": -387.2378840925334
+  },
+  {
+    "iteration": 290,
+    "cold_pct_pooled": 0.043857734641769744,
+    "cold_pct_mean": 41.60275799676603,
+    "cold_pct_p75": 100.0,
+    "waste_gbmin_per_day": 53.47951372587253,
+    "utilisation": 0.6289156034732659,
+    "churn_per_day": 106.10049219842267,
+    "flaps_per_hour": 4.014362614394836,
+    "reward_per_day": -383.996085139042
+  },
+  {
+    "iteration": 299,
+    "cold_pct_pooled": 0.044224593619535055,
+    "cold_pct_mean": 42.021859511359175,
+    "cold_pct_p75": 100.0,
+    "waste_gbmin_per_day": 53.24386098656946,
+    "utilisation": 0.6306816248073631,
+    "churn_per_day": 106.3155744147146,
+    "flaps_per_hour": 4.024530079954391,
+    "reward_per_day": -385.03018510218925
+  }
+]
