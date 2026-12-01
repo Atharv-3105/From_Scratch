@@ -54,7 +54,7 @@ def gap_features(histograms, demand, yesterday):
     #Shape of the gap distribution: one value per episode
     sizes = np.arange(MAX_GAP + 2)
     count = np.maximum(total[:, 0], 1)
-    mean = (histograms * sizes).sum(axis = 1)
+    mean = (histograms * sizes).sum(axis = 1) / count 
     spread = np.sqrt(np.maximum((histograms * sizes ** 2).sum(axis = 1) / count - mean ** 2, 0))
     median = (np.cumsum(histograms, axis = 1) * 2 >= total).argmax(axis = 1)
     
