@@ -1,0 +1,13 @@
+# Ablation: the usual six actions, plus exactly two warm and 3 x R
+reference_window: 5
+rho: 10
+kappa: 0.1
+actions:
+  - [absolute, 0]
+  - [absolute, 1]
+  - [relative, "1/2"]
+  - [relative, "1"]
+  - [relative, "3/2"]
+  - [relative, "2"]
+  - [absolute, 2]
+  - [relative, "3"]

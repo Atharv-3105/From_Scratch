@@ -23,7 +23,7 @@ def validate(model, norm, rows, world):
     """ 
         Greedy score on the fixed validation function-days, through the SAME eval harness the baselines used
     """
-    policy = LearnedPolicy(model, norm, world["table"], world["demand"], world["constants"], world["avg_duration"])
+    policy = LearnedPolicy(model, norm, world["table"], world["demand"], world["constants"], world["avg_duration"], hide_gaps = world["hide_gaps"])
     episodes = evaluate_policy(policy, world["table"], world["demand"], world["counts"], rows, world["constants"], world["sim_config"], batch_size = 256)
     return summarize(to_per_function(episodes))
 
@@ -44,25 +44,27 @@ def main():
     parser.add_argument("--out", default = None)
     parser.add_argument("--wandb", action = "store_true")
     parser.add_argument("--wandb-id", default = None)
+    parser.add_argument("--sim-config", default = "configs/sim.yaml")
+    parser.add_argument("--no-gaps", action = "store_true")
     args = parser.parse_args()
     
     out = Path(args.out or f"runs/rho{args.rho:g}_seed{args.seed}")
     out.mkdir(parents = True, exist_ok = True)
     
-    sim_config = load_config("configs/sim.yaml")
+    sim_config = load_config(args.sim_config)
     sim_config["rho"] = args.rho 
     splits = load_config("configs/splits.yaml")
     table, demand = subset_demand(args.data_dir)
     counts = np.load(Path(args.data_dir) / "subset_minutes.npy", mmap_mode = "r")
     constants = function_constants(table, demand, splits["days"]["train"])
     avg_duration = function_avg_duration(table, splits["days"]["train"])
-    world = {"table": table, "demand": demand, "counts": counts, "constants": constants, "avg_duration": avg_duration, "sim_config": sim_config}
+    world = {"table": table, "demand": demand, "counts": counts, "constants": constants, "avg_duration": avg_duration, "sim_config": sim_config, "hide_gaps": args.no_gaps}
     
     train_rows = np.nonzero(cell_mask(table, "train", splits).to_numpy())[0]
     val_rows = np.nonzero(cell_mask(table, "val", splits).to_numpy())[0]
     
     torch.manual_seed(args.seed)
-    env = TraceEnv(table, demand, train_rows, constants, avg_duration, sim_config, n_episodes = args.episodes, seed = args.seed)
+    env = TraceEnv(table, demand, train_rows, constants, avg_duration, sim_config, n_episodes = args.episodes, seed = args.seed, hide_gaps = args.no_gaps)
     start = 0
     if args.init:
         model, _, norm, _, last_iteration = load_checkpoint(args.init)
@@ -81,7 +83,7 @@ def main():
             run = wandb.init(project = "rl-autoscaler", id = args.wandb_id, resume = "must")
             run.config.update({f"phase2_{k}": v for k, v in vars(args).items()}, allow_val_change = True)
         else:
-            run = wandb.init(project = "rl-autoscaler", name = f"rho{args.rho:g}-seed{args.seed}", group = f"rho{args.rho:g}", config = {**asdict(cfg), **vars(args)})
+            run = wandb.init(project = "rl-autoscaler", name = out.name, group = f"rho{args.rho:g}", config = {**asdict(cfg), **vars(args)})
         (out / "wandb_id.txt").write_text(run.id, encoding = "utf-8")
         run.log({"phase/rho": args.rho}, step = start)   # marks where the cold-start price changed
 

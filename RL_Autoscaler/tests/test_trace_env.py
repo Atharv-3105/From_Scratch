@@ -2,6 +2,7 @@ import numpy as np
 import pandas as pd
 import torch
 from features.builder import full_observation, history_features
+from features.gaps import gap_features, gap_histograms
 from rl.networks import ActorCritic
 from rl.normalize import RunningNorm
 from rl.trace_env import OBS_DIM, LearnedPolicy, TraceEnv
@@ -51,7 +52,8 @@ def test_observation_matches_the_reference_feature_functions():
                        "scale": constants.loc[func, "scale"], "trigger": table["Trigger"][row]}
             before = np.nonzero((table["func_id"] == func) & (table["day"] == table["day"][row] - 1))[0][0]
             history = history_features(demand[row, :minute], demand[before], True, table["day"][row], statics)
-            expected = full_observation(history, env.env.pool[k], env.env.ref[k, minute], statics["scale"])
+            gaps = gap_features(gap_histograms(table, demand, [row]), demand[[row]], demand[[before]])[0, minute]
+            expected = full_observation(np.concatenate([history, gaps]), env.env.pool[k], env.env.ref[k, minute], statics["scale"])
             assert np.allclose(obs[k], expected, atol = 1e-4)
 
 

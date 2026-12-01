@@ -1,0 +1,10 @@
+# Ablation: no "keep exactly one warm". Scale to zero is still there, as 0 x R
+reference_window: 5
+rho: 10
+kappa: 0.1
+actions:
+  - [relative, 0]
+  - [relative, "1/2"]
+  - [relative, "1"]
+  - [relative, "3/2"]
+  - [relative, "2"]
