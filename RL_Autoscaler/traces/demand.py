@@ -51,5 +51,7 @@ def subset_demand(processed_dir, concurrency = 1):
     processed_dir = Path(processed_dir)
     day_table = pd.read_parquet(processed_dir / "subset_function_days.parquet")
     counts = np.load(processed_dir / "subset_minutes.npy", mmap_mode = "r")
+    if "silent" not in day_table or len(day_table) != len(counts):
+        raise ValueError("dataset has no silent days or is misaligned: re-run the script for build_stats")
     return day_table, build_demand(counts, day_table["dur_ms"].to_numpy(), concurrency)
 

@@ -76,15 +76,20 @@ class VecWarmPoolEnv:
         
         if actions.min() < 0 or actions.max() >= self.n_actions:
             raise ValueError(f"actions must be between 0 and {self.n_actions - 1}")
-        
-        ref_demand = self.ref[:, self.minute]  #built-only from minutes before this one 
-        
+        return self._apply_pool(self.pools_for(actions))
+    
+    def pools_for(self, actions):
+        """ 
+            The pool-size each action would give right now, Step() uses it;
+            A learnedpolicy eval harness will also use this
+        """
+        actions = np.asarray(actions)
+        ref_demand = self.ref[:, self.minute]
         numerator, denominator = self.numerator[actions], self.denominator[actions]
-        relative_pool = -(-(ref_demand * numerator) // denominator)  #Round-up using whole numbers
-        absolute_pool = numerator // denominator 
+        relative_pool = -(-(ref_demand * numerator) // denominator)
+        absolute_pool = numerator // denominator
         
-        new_pool = np.minimum(np.where(self.is_relative[actions], relative_pool, absolute_pool), self.max_pool)
-        return self._apply_pool(new_pool)
+        return np.minimum(np.where(self.is_relative[actions], relative_pool, absolute_pool), self.max_pool)
     
     def step_pool(self, pools):
         """ 

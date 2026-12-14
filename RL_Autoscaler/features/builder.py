@@ -56,7 +56,7 @@ def history_features(today_so_far, yesterday, has_yesterday, day, statics):
     
     return np.concatenate([values, one_hot])
 
-def precompute_history_features(demand, yesterday, has_yesterday, day, statics, dtype = np.float64):
+def precompute_history_features(demand, yesterday, has_yesterday, days, statics, dtype = np.float64):
     """ 
         The fast version of our history_features function: Calculate the same features for EVERY minute of many episode at once
         demand, yesterday: (episodes, 1440). 
@@ -98,7 +98,7 @@ def precompute_history_features(demand, yesterday, has_yesterday, day, statics, 
     yesterday_max = windows.max(axis = 2)[:, :minutes]
     
     minute_angle = 2 * np.pi * np.arange(minutes) / N_MIN 
-    weekday_angle = 2 * np.pi * ((np.asarray(day) - 1) % 7) / 7
+    weekday_angle = 2 * np.pi * ((np.asarray(days) - 1) % 7) / 7
     
     def across(column): #one value per episode -> (episodes, minutes)
         return np.broadcast_to(np.asarray(column, dtype = np.float64)[:, None], (n, minutes)) 
@@ -189,7 +189,7 @@ def episode_inputs(table, demand, row_ids, constants, avg_duration):
         "demand": demand[row_ids],
         "yesterday": yesterday,
         "has_yesterday": has_yesterday, 
-        "day": days[row_ids],
+        "days": days[row_ids],
         "statics": {
             "mem_mb": table["mem_mb"].to_numpy()[row_ids],
             "avg_dur_ms": avg_duration.loc[func_ids[row_ids]].to_numpy(),

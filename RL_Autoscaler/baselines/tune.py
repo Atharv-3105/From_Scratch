@@ -17,7 +17,7 @@ FIXED_KS = [10, 20, 1, 2, 3, 4, 5, 7, 12, 15, 25, 30, 40, 60, 90, 120, 180, 240,
 
 DEFAULTS = {
     "hpa": {"target_pct": 70, "tolerance_pct": 10, "down_window": 5, "min_replicas": 1},
-    "hybrid": {"head_pct": 5, "tail_pct": 99, "cv_threshold": 2.0, "margin_pct": 10, "min_intervals": 10},
+    "hybrid": {"head_pct": 5, "tail_pct": 99, "cv_threshold": 2.0, "margin_pct": 10, "min_intervals": 10, "range_minutes": 240, "forecast_margin_pct": 15},
     "seasonal": {"half_window": 15, "margin_pct": 120},
 }
 
@@ -26,7 +26,7 @@ GRIDS = {
     "hpa": {"target_pct": [40, 50, 60, 70, 80, 90, 100, 120, 150, 200], "tolerance_pct": [10],
             "down_window": [5, 15], "min_replicas": [0, 1]},
     "hybrid": {"head_pct": [1, 5, 10, 20], "tail_pct": [90, 95, 99], "cv_threshold": [0.5, 1.0, 2.0, 4.0],
-               "margin_pct": [0, 10, 25], "min_intervals": [5, 10, 20]},
+               "margin_pct": [0, 10, 25], "min_intervals": [5, 10, 20], "range_minutes": [10, 20, 30, 60, 120, 240], "forecast_margin_pct": [5, 15, 30]},
     "seasonal": {"half_window": [0, 2, 5, 10, 15, 30, 60], "margin_pct": [100, 105, 110, 120, 150]},
 }
 
