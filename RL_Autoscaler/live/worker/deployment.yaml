@@ -1,0 +1,43 @@
+apiVersion: apps/v1 
+kind: Deployment 
+metadata:
+  name: demo-fn 
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: demo-fn}
+  template:
+    metadata: 
+      labels: {app: demo-fn}
+    spec:
+      terminationGracePeriodSeconds: 5
+      containers:
+        - name: worker 
+          image: autoscaler-worker:0.2
+          imagePullPolicy: IfNotPresent   
+          env: 
+            - {name: STARTUP_DELAY_S, value: "2"}
+          ports:
+            - containerPort: 8080 
+          readinessProbe:
+            httpGet: {path: /healthz, port: 8080}
+            periodSeconds: 1
+            failureThreshold: 1
+          resources:
+            requests: {cpu: 50m, memory: 32Mi}
+            limits: {memory: 64Mi}
+---
+
+apiVersion: v1 
+kind: Service 
+metadata: 
+  name: demo-fn 
+spec:
+  type: NodePort 
+  selector: {app: demo-fn}
+  ports:
+    - port: 80
+      targetPort: 8080 
+      nodePort: 30080 
+
+  
